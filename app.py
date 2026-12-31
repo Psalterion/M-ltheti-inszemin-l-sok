@@ -96,15 +96,14 @@ def build_multheti_pdf(file_bytes: bytes, records: list, gray: float, line_width
     overlay_cache = {}
 
     for rec in records:
-        page = reader.pages[rec["page_idx"]]
+        added_page = writer.add_page(reader.pages[rec["page_idx"]])
         if rec["jeloles_d"]:
-            w = float(page.mediabox.width)
-            h = float(page.mediabox.height)
+            w = float(added_page.mediabox.width)
+            h = float(added_page.mediabox.height)
             key = (round(w, 1), round(h, 1))
             if key not in overlay_cache:
                 overlay_cache[key] = create_outlined_d_overlay(w, h, gray=gray, line_width=line_width)
-            page.merge_page(overlay_cache[key].pages[0])
-        writer.add_page(page)
+            added_page.merge_page(overlay_cache[key].pages[0])
 
     out = io.BytesIO()
     writer.write(out)
